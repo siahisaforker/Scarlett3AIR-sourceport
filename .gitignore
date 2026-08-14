@@ -34,6 +34,7 @@
 # Misc
 bin/
 .vscode/
+__pycache__/
 
 # Visual Studio built files
 *.aps
@@ -72,6 +73,9 @@ bin/
 /artifacts/
 /temp/
 /build-wiiu/
+/build/
+/build-wiiu-gx2-refactor/
+/third_party/wiiu/
 /sonic3air/*
 
 # Xcode

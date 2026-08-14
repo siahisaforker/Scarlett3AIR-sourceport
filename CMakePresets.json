@@ -1,0 +1,61 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 20,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "generator": "Ninja",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON"
+      }
+    },
+    {
+      "name": "desktop-release",
+      "inherits": "base",
+      "displayName": "Desktop Release",
+      "binaryDir": "${sourceDir}/build/desktop-release",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release"
+      }
+    },
+    {
+      "name": "wiiu-release",
+      "inherits": "base",
+      "displayName": "Wii U Release WUHB",
+      "binaryDir": "${sourceDir}/build/wiiu-release",
+      "toolchainFile": "${sourceDir}/cmake/toolchains/WiiU.cmake",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "S3AIR_WIIU_ENABLE_LTO": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "desktop-release",
+      "configurePreset": "desktop-release",
+      "jobs": 0
+    },
+    {
+      "name": "wiiu-release",
+      "configurePreset": "wiiu-release",
+      "targets": ["sonic3air_wuhb"],
+      "jobs": 4
+    }
+  ],
+  "workflowPresets": [
+    {
+      "name": "wiiu-release",
+      "displayName": "Configure and build the Wii U WUHB",
+      "steps": [
+        {"type": "configure", "name": "wiiu-release"},
+        {"type": "build", "name": "wiiu-release"}
+      ]
+    }
+  ]
+}

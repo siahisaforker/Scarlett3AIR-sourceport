@@ -107,6 +107,12 @@ GameLoader::UpdateResult GameLoader::updateLoading()
 	{
 		case State::UNLOADED:
 		{
+			const Configuration& config = Configuration::instance();
+			if (config.mExitAfterScriptLoading && config.mForceCompileScripts)
+			{
+				mState = State::READY;
+				return UpdateResult::SUCCESS;
+			}
 			setSetupScreenMessage("Loading Game", "Checking for ROM and startup data...");
 			RMX_LOG_INFO("Loading ROM...");
 #if defined(PLATFORM_UWP)

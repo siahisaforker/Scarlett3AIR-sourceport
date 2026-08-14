@@ -22,6 +22,17 @@ jokes aside you can make your own fork but i'm not gonna be reviewing PRs or mer
 
 - This has been in the works for 5 months. While that could mean that it has SOME level of quality, I am still pretty bad at coding and i wouldn't expect the code to be the best, especially with the variable names
 
+## Building the Wii U release
+
+Install devkitPro with the Wii U toolchain, then run these commands from the repository root:
+
+```sh
+python3 tools/bootstrap_wiiu.py
+cmake --workflow --preset wiiu-release
+```
+
+The bootstrap downloads CafeGLSL and compiles LemonScript on the host. The finished package is `build/wiiu-release/package/sonic3air.wuhb`.
+
 
 ## Frequent issues
 

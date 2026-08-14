@@ -18,6 +18,7 @@ public:
 	bool mPack = false;
 	bool mNativize = false;
 	bool mDumpCppDefinitions = false;
+	bool mCompileScripts = false;
 
 protected:
 	virtual bool readParameter(const std::string& parameter) override
@@ -40,6 +41,11 @@ protected:
 		else if (parameter == "-dumpcppdefinitions")
 		{
 			mDumpCppDefinitions = true;
+			return true;
+		}
+		else if (parameter == "-compile-scripts")
+		{
+			mCompileScripts = true;
 			return true;
 		}
 		return false;

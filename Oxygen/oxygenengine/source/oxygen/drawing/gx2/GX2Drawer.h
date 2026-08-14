@@ -12,6 +12,7 @@
 #include "oxygen/drawing/DrawerInterface.h"
 #include "oxygen/drawing/software/SoftwareDrawer.h"
 
+class GX2DrawerResources;
 
 class GX2Drawer final : public DrawerInterface
 {
@@ -29,9 +30,9 @@ public:
 	void setupRenderWindow(SDL_Window* window) override;
 	void performRendering(const DrawCollection& drawCollection) override;
 	void presentScreen() override;
+	GX2DrawerResources& getResources();
 
 private:
-	struct Internal;
-	Internal& mInternal;
+	GX2DrawerResources& mResources;
 	SoftwareDrawer mSoftwareDrawer;
 };

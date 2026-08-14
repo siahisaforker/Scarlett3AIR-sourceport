@@ -161,6 +161,11 @@ int main(int argc, char** argv)
 
 		// Evaluate some more arguments
 		Configuration& config = Configuration::instance();
+		if (arguments.mCompileScripts)
+		{
+			config.mForceCompileScripts = true;
+			config.mExitAfterScriptLoading = true;
+		}
 		if (arguments.mNativize)
 		{
 			config.mRunScriptNativization = 1;

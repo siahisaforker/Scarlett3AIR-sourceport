@@ -36,36 +36,54 @@ public:
 	bool drawPresentedGameScreenToCurrentTarget(const Recti& targetRect);
 
 private:
-	bool supportsNativeGeometry(const Geometry& geometry) const;
-	bool supportsNativeSprite(const SpriteGeometry& geometry) const;
-	bool requiresOffscreenNativeRendering(const std::vector<Geometry*>& geometries) const;
-	void renderNativeGameScreen(const std::vector<Geometry*>& geometries);
+	struct DrawState
+	{
+		BlendMode mBlendMode = BlendMode::OPAQUE;
+		bool mBlendModeValid = false;
+	};
+
+	enum class BlurOutputTarget : uint8
+	{
+		GAME_TEXTURE,
+		WINDOW
+	};
+
+	struct BlurPass
+	{
+		bool mActive = false;
+		BlurOutputTarget mOutputTarget = BlurOutputTarget::GAME_TEXTURE;
+		Recti mOutputViewport;
+	};
+
+	bool requiresOffscreenRendering(const std::vector<Geometry*>& geometries) const;
+	void renderToGameTexture(const std::vector<Geometry*>& geometries);
+	void ensureGameTexture();
+	void invalidateGameTexture();
+	void submitGeometryQueue(const std::vector<Geometry*>& geometries, const Recti& viewport);
+
 	void ensureProcessingTexture();
-	void copyNativeGameScreenToProcessingTexture(const Recti& viewport);
-	void resetNativeBlurProcessingState();
-	void beginNativeBlurProcessingTarget(Drawer& drawer, bool outputIsWindow, const Recti& outputViewport);
-	void restoreNativeBlurOutputTarget(Drawer& drawer);
-	void resetNativeQueuedState();
-	void setNativeBlendMode(Drawer& drawer, BlendMode blendMode);
-	void drawNativeGeometry(const Geometry& geometry, bool& scissorActive);
-	void drawNativePlane(const PlaneGeometry& geometry);
-	void drawNativeSprite(const SpriteGeometry& geometry);
-	void drawNativeVdpSprite(const renderitems::VdpSpriteInfo& spriteInfo);
-	void drawNativeComponentSprite(const renderitems::ComponentSpriteInfo& spriteInfo);
-	void drawNativePaletteSprite(const renderitems::PaletteSpriteInfo& spriteInfo);
-	void drawNativeSpriteMask(const renderitems::SpriteMaskInfo& spriteInfo);
-	void drawNativeBlur(const EffectBlurGeometry& geometry);
-	void invalidateNativeRenderTarget();
+	void copyGameTextureToProcessingTexture(const Recti& viewport);
+	void resetBlurPass();
+	void beginBlurPass(Drawer& drawer, BlurOutputTarget outputTarget, const Recti& outputViewport);
+	void restoreBlurOutputTarget(Drawer& drawer);
+	void submitBlur(const EffectBlurGeometry& geometry);
+
+	void invalidateDrawState();
+	void setBlendMode(Drawer& drawer, BlendMode blendMode);
+	void submitGeometry(const Geometry& geometry, bool& scissorActive);
+	void submitPlane(const PlaneGeometry& geometry);
+	void submitSprite(const SpriteGeometry& geometry);
+	void submitVdpSprite(const renderitems::VdpSpriteInfo& spriteInfo);
+	void submitComponentSprite(const renderitems::ComponentSpriteInfo& spriteInfo);
+	void submitPaletteSprite(const renderitems::PaletteSpriteInfo& spriteInfo);
+	void submitSpriteMask(const renderitems::SpriteMaskInfo& spriteInfo);
 
 private:
 	GX2RenderResources mRenderResources;
 	Vec2i mGameResolution;
-	bool mNativeRenderTargetReady = false;
-	bool mCurrentTargetAlreadyHasNativeFrame = false;
+	bool mGameTextureReady = false;
+	bool mFramePresentedToCurrentTarget = false;
 	DrawerTexture mProcessingTexture;
-	bool mHasNativeQueuedBlendMode = false;
-	BlendMode mNativeQueuedBlendMode = BlendMode::OPAQUE;
-	bool mNativeBlurProcessingActive = false;
-	bool mNativeBlurOutputIsWindow = false;
-	Recti mNativeBlurOutputViewport;
+	DrawState mDrawState;
+	BlurPass mBlurPass;
 };

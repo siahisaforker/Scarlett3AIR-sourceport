@@ -340,6 +340,8 @@ void PlatformFunctions::changeWorkingDirectory(std::wstring_view executableCallP
 	{
 	}
 #elif defined(PLATFORM_LINUX)
+	if (rmx::FileIO::exists(L"oxygenproject.json"))
+		return;
 	// Take the working directory from command line if possible
 	const size_t slashPos = executableCallPath.find_last_of(L'/');
 	if (slashPos != std::wstring_view::npos)
