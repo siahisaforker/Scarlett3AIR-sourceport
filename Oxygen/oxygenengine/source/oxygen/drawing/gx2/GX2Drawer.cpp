@@ -6,7 +6,7 @@
 *	Published under the GNU GPLv3 open source software license, see license.txt
 *	or https://www.gnu.org/licenses/gpl-3.0.en.html
 */
-// this drawer file literally contains everything, eventually ill split it up but too lazy
+
 #include "oxygen/pch.h"
 #include "oxygen/drawing/gx2/GX2Drawer.h"
 #include "oxygen/drawing/gx2/GX2DrawerResources.h"
