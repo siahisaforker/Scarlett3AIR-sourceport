@@ -43,6 +43,10 @@ function(s3air_add_wiiu_package target)
 	set(_sd_app "${S3AIR_WIIU_PACKAGE_DIR}/sd/wiiu/apps/sonic3air")
 	set(_sd_lib "${S3AIR_WIIU_PACKAGE_DIR}/sd/wiiu/libs")
 	set(_assets "${S3AIR_ROOT_DIR}/assets/wiiu")
+	set(_engine_data "${S3AIR_ROOT_DIR}/Oxygen/oxygenengine/data")
+	set(_game_data "${S3AIR_ROOT_DIR}/Oxygen/sonic3air/data")
+	set(_plus_audio "${S3AIR_ROOT_DIR}/Oxygen/sonic3air/data/audio/plus")
+	set(_config "${S3AIR_ROOT_DIR}/Oxygen/sonic3air/config.json")
 	set(_injector "${S3AIR_ROOT_DIR}/tools/wiiu_inject_wuhb_bootsound.py")
 	set(_wuhb "${S3AIR_WIIU_PACKAGE_DIR}/sonic3air.wuhb")
 
@@ -58,18 +62,29 @@ function(s3air_add_wiiu_package target)
 
 	file(GLOB_RECURSE _script_sources CONFIGURE_DEPENDS
 		"${S3AIR_ROOT_DIR}/Oxygen/sonic3air/scripts/*")
+	file(GLOB_RECURSE _engine_data_sources CONFIGURE_DEPENDS "${_engine_data}/*")
+	file(GLOB_RECURSE _game_data_sources CONFIGURE_DEPENDS "${_game_data}/*")
+	file(GLOB_RECURSE _plus_audio_sources CONFIGURE_DEPENDS "${_plus_audio}/*")
 	set(_asset_stamp "${CMAKE_BINARY_DIR}/wiiu-runtime-assets.stamp")
 	add_custom_command(OUTPUT "${_asset_stamp}"
-		COMMAND ${CMAKE_COMMAND} -E make_directory "${_content}/data" "${_sd_app}/data" "${_sd_lib}"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${_content}/data/audio" "${_sd_app}/data/audio" "${_sd_app}/savedata" "${_sd_lib}"
 		COMMAND ${CMAKE_COMMAND} -E rm -rf "${_content}/scripts" "${_sd_app}/scripts"
+		COMMAND ${CMAKE_COMMAND} -E rm -rf "${_content}/data/audio/plus" "${_sd_app}/data/audio/plus"
+		COMMAND ${CMAKE_COMMAND} -E rm -rf "${_sd_app}/data"
+		COMMAND ${CMAKE_COMMAND} -E make_directory "${_sd_app}/data"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory "${_engine_data}" "${_sd_app}/data"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory "${_game_data}" "${_sd_app}/data"
 		COMMAND ${CMAKE_COMMAND} -E copy_directory "${S3AIR_ROOT_DIR}/Oxygen/sonic3air/scripts" "${_content}/scripts"
 		COMMAND ${CMAKE_COMMAND} -E copy_directory "${S3AIR_ROOT_DIR}/Oxygen/sonic3air/scripts" "${_sd_app}/scripts"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory "${_plus_audio}" "${_content}/data/audio/plus"
+		COMMAND ${CMAKE_COMMAND} -E copy_directory "${_plus_audio}" "${_sd_app}/data/audio/plus"
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_config}" "${_sd_app}/config.json"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${S3AIR_WIIU_GLSLCOMPILER_RPL}" "${_content}/glslcompiler.rpl"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${S3AIR_WIIU_GLSLCOMPILER_RPL}" "${_sd_lib}/glslcompiler.rpl"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${S3AIR_WIIU_SCRIPT_CACHE}" "${_content}/data/scripts.bin"
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${S3AIR_WIIU_SCRIPT_CACHE}" "${_sd_app}/data/scripts.bin"
 		COMMAND ${CMAKE_COMMAND} -E touch "${_asset_stamp}"
-		DEPENDS "${S3AIR_WIIU_GLSLCOMPILER_RPL}" "${S3AIR_WIIU_SCRIPT_CACHE}" ${_script_sources}
+		DEPENDS "${S3AIR_WIIU_GLSLCOMPILER_RPL}" "${S3AIR_WIIU_SCRIPT_CACHE}" "${_config}" ${_script_sources} ${_engine_data_sources} ${_game_data_sources} ${_plus_audio_sources}
 		COMMENT "Staging Wii U runtime assets" VERBATIM)
 	add_custom_target(wiiu_runtime_assets DEPENDS "${_asset_stamp}")
 	set_target_properties(wiiu_runtime_assets PROPERTIES
@@ -93,6 +108,7 @@ function(s3air_add_wiiu_package target)
 	set(_package_stamp "${CMAKE_BINARY_DIR}/sonic3air-wuhb-ready.stamp")
 	add_custom_command(OUTPUT "${_package_stamp}"
 		COMMAND "${Python3_EXECUTABLE}" "${_injector}" "${_wuhb}" "${_assets}/boot.btsnd"
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different "${_wuhb}" "${_sd_app}/sonic3air.wuhb"
 		COMMAND ${CMAKE_COMMAND} -E touch "${_package_stamp}"
 		DEPENDS Sonic3AIR_WUHB "${_wuhb}" "${_assets}/boot.btsnd" "${_injector}"
 		VERBATIM)
